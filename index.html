@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>AntepDiyaBezite | Ameliyat Uygunluk Testi</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --ana-yesil: #008060;
+            --koyu-yesil: #004d38;
+            --koyu-metin: #2d3748;
+            --acik-metin: #555;
+            --kart-arkaplan: #FFFFFF;
+            --cizgi: #e0e0e0;
+            --acik-gri: #f9f9f9;
+            --vurgu-sari: #dd6b20;
+            --vurgu-kirmizi: #e53e3e;
+            --footer-bg: #1a202c;
+            --footer-text: #cbd5e0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
+            color: var(--koyu-metin);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* --- SİMÜLATÖR ALANI --- */
+        .simulator-container {
+            max-width: 900px;
+            width: 95%;
+            background: var(--kart-arkaplan);
+            border-radius: 16px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+            border: 1px solid var(--cizgi);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            margin: 40px 20px;
+            /* Footer'ın aşağı itilmesi için */
+            flex-grow: 1; 
+        }
+
+        .brand-header {
+            background: white;
+            padding: 15px 30px;
+            border-bottom: 1px solid var(--cizgi);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .brand-logo { height: 50px; width: auto; }
+        .brand-title { text-align: right; }
+        .brand-title h2 { font-size: 1.1rem; color: var(--ana-yesil); font-weight: 700; margin: 0; }
+        .brand-title span { font-size: 0.85rem; color: var(--acik-metin); }
+
+        .content-wrapper { display: flex; flex-direction: row; }
+
+        .visual-panel {
+            width: 35%;
+            background: linear-gradient(135deg, var(--ana-yesil), var(--koyu-yesil));
+            padding: 40px 30px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        .visual-panel h1 { font-size: 1.6rem; font-weight: 800; margin-bottom: 15px; }
+        .visual-panel p { font-size: 0.9rem; opacity: 0.9; line-height: 1.5; }
+
+        .form-panel { width: 65%; padding: 40px; background: white; }
+
+        /* Form Elemanları */
+        .section-header { margin-top: 30px; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 1px solid var(--cizgi); }
+        .section-header:first-child { margin-top: 0; }
+        .section-header h3 { font-size: 1rem; color: var(--ana-yesil); text-transform: uppercase; font-weight: 700; }
+
+        .question-wrapper { margin-bottom: 20px; }
+        .question-label { font-weight: 600; font-size: 0.95rem; display: block; margin-bottom: 8px; }
+        
+        .choice-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .choice-label {
+            position: relative; padding: 12px 12px 12px 40px;
+            border: 2px solid var(--cizgi); border-radius: 8px;
+            cursor: pointer; font-weight: 600; font-size: 0.9rem;
+            transition: all 0.2s; display: flex; align-items: center;
+        }
+        .choice-label:hover { border-color: var(--ana-yesil); background: #f0fff8; }
+        .choice-label input { position: absolute; opacity: 0; }
+        
+        .checkmark {
+            position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+            height: 18px; width: 18px; border: 2px solid #ccc; border-radius: 50%;
+        }
+        .choice-label input:checked ~ .checkmark { border-color: var(--ana-yesil); background: var(--ana-yesil); }
+        .choice-label input:checked ~ .checkmark:after {
+            content: ""; position: absolute; left: 5px; top: 2px; width: 4px; height: 8px;
+            border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg);
+        }
+        .choice-label input:checked { color: var(--ana-yesil); }
+
+        .range-wrapper { margin-bottom: 15px; }
+        .range-header { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 600; margin-bottom: 5px; }
+        input[type="range"] { width: 100%; -webkit-appearance: none; height: 6px; background: #e0e0e0; border-radius: 5px; }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 20px; height: 20px; background: var(--ana-yesil);
+            border-radius: 50%; cursor: pointer; border: 3px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .bmi-display {
+            text-align: center; padding: 15px; background: #f0fff8;
+            border: 2px dashed #b3e6cc; border-radius: 10px; margin-bottom: 20px;
+        }
+        .bmi-value { font-size: 2.2rem; font-weight: 800; color: var(--ana-yesil); }
+
+        .sim-button {
+            width: 100%; padding: 16px; background: var(--ana-yesil); color: white;
+            border: none; border-radius: 8px; font-weight: 700; font-size: 1.1rem;
+            cursor: pointer; transition: 0.3s; margin-top: 10px;
+        }
+        .sim-button:hover { background: var(--koyu-yesil); transform: translateY(-2px); }
+        .restart-button {
+            width: 100%; padding: 12px; background: transparent; border: 1px solid var(--cizgi);
+            border-radius: 8px; color: var(--acik-metin); cursor: pointer; margin-top: 10px;
+        }
+
+        /* SONUÇ KARTI */
+        #resultContainer { display: none; margin-top: 30px; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .result-box {
+            border: 1px solid var(--cizgi); border-radius: 12px; padding: 25px;
+            background: white; border-top: 6px solid #ccc;
+        }
+        .theme-success .result-box { border-top-color: var(--ana-yesil); }
+        .theme-success h3, .theme-success i { color: var(--ana-yesil); }
+        .theme-warning .result-box { border-top-color: var(--vurgu-sari); }
+        .theme-warning h3, .theme-warning i { color: var(--vurgu-sari); }
+        .theme-danger .result-box { border-top-color: var(--vurgu-kirmizi); }
+        .theme-danger h3, .theme-danger i { color: var(--vurgu-kirmizi); }
+
+        .scientific-info {
+            background-color: #f8fcfb;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin: 15px 0;
+            border-left: 3px solid #b3e6cc;
+        }
+        .action-plan {
+            background-color: #fffaf0;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            border-left: 3px solid #dd6b20;
+        }
+        
+        .doctor-referral { margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 8px; font-size: 0.9rem; border-left: 4px solid var(--ana-yesil); }
+
+        /* Eski referans text stillerini kaldırıyoruz, JS içinde yenisini tanımlayacağız */
+        
+        #errorToast {
+            display: none; position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+            background: #fff5f5; border: 1px solid #fc8181; padding: 10px 20px;
+            border-radius: 8px; color: #c53030; font-weight: 600; z-index: 100;
+        }
+        .input-error { border-color: #e53e3e !important; background: #fff5f5; }
+
+        /* --- PRINT (YAZDIRMA) FOOTER --- */
+        .print-footer-container {
+            display: none; /* Ekranda gizli */
+            width: 100%;
+            border-top: 2px solid var(--ana-yesil);
+            padding-top: 10px;
+            margin-top: 10px;
+            font-size: 9px; /* Çok küçük font */
+            color: #333;
+        }
+        
+        .footer-flex-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .footer-left { flex: 2; }
+        .footer-right { flex: 1; text-align: right; }
+        
+        .footer-legal {
+            margin-top: 8px;
+            padding-top: 5px;
+            border-top: 1px solid #eee;
+            color: #666;
+            font-size: 8px;
+            text-align: center;
+        }
+
+        .footer-title { color: var(--ana-yesil); font-weight: bold; font-size: 10px; margin-bottom: 2px; }
+        .footer-text { line-height: 1.3; margin-bottom: 2px; }
+
+        /* --- YAZDIRMA (PRINT) MODU --- */
+        #printSummaryTable { display: none; width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+        #printSummaryTable th, #printSummaryTable td { border: 1px solid #ddd; padding: 4px; text-align: left; font-size: 10px; }
+        #printSummaryTable th { background-color: #f2f2f2; width: 35%; }
+
+        @media print {
+            /* Sayfa kenar boşluklarını sıfıra yakın tutuyoruz ki sığsın */
+            @page { margin: 10mm; size: A4; }
+            
+            body { 
+                background: white; 
+                -webkit-print-color-adjust: exact; 
+                padding: 0; 
+                font-size: 11px; /* Genel fontu küçült */
+            }
+            
+            .simulator-container { 
+                box-shadow: none; 
+                border: none; 
+                margin: 0; 
+                width: 100%; 
+                max-width: 100%; 
+                padding: 0; 
+            }
+            
+            /* Gizlenecekler */
+            .visual-panel, .sim-button, .restart-button, .section-header, 
+            .question-wrapper, .range-wrapper, .bmi-display, #submitBtn,
+            #pdf-input-area, .main-footer /* Eski footerı gizle */
+            { display: none !important; }
+            
+            .content-wrapper { display: block; }
+            .form-panel { width: 100%; padding: 0; }
+            #resultContainer { display: block !important; margin-top: 0; }
+            
+            /* Result Box Sadeleştirme */
+            .result-box { 
+                border: none; 
+                padding: 0; 
+                margin-bottom: 5px; 
+                border-top: none; /* Üst çizgiyi kaldır, header zaten var */
+            }
+            
+            /* İkonları biraz küçült */
+            .result-box i { font-size: 2rem !important; }
+            .result-box h3 { font-size: 1.2rem !important; margin-top: 5px !important; }
+
+            .scientific-info, .action-plan, .doctor-referral {
+                padding: 8px; margin: 8px 0; font-size: 10px;
+            }
+
+            /* Header Ayarı */
+            .brand-header { 
+                border-bottom: 2px solid var(--ana-yesil); 
+                padding: 5px 0; 
+                margin-bottom: 10px; 
+            }
+            .brand-logo { height: 35px; } /* Logo küçült */
+            
+            /* Tablo */
+            #printSummaryTable { display: table !important; }
+            
+            /* Yeni Footer Görünür */
+            .print-footer-container { display: block !important; }
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper { flex-direction: column; }
+            .visual-panel, .form-panel { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="simulator-container">
+        
+        <div id="errorToast">
+            <i class="fas fa-exclamation-triangle"></i> Lütfen tüm alanları doldurunuz.
+        </div>
+
+        <div class="brand-header">
+            <img src="https://static.wixstatic.com/media/790e49_d4dce406988b4bbf9361a84ad77b16af~mv2.png" alt="AntepDiyaBezite Logo" class="brand-logo">
+            <div class="brand-title">
+                <h2>AntepDiyaBezite</h2>
+                <span>Doç. Dr. Mehmet Kaplan</span>
+            </div>
+        </div>
+
+        <div class="content-wrapper">
+            <div class="visual-panel">
+                <h1>Ameliyat Uygunluk<br>Değerlendirmesi</h1>
+                <p>ASMBS/IFSO kılavuzlarına göre hazırlanmış yapay zeka destekli ön değerlendirme aracıdır.</p>
+                <div style="margin-top:auto; font-size:4rem; opacity:0.2;"><i class="fas fa-stethoscope"></i></div>
+            </div>
+
+            <div class="form-panel">
+                <table id="printSummaryTable">
+                    <tr><th colspan="2" style="background:#008060; color:white; text-align:center;">HASTA VERİ ÖZETİ</th></tr>
+                    <tr id="row_name" style="display:none;"><td><strong>Hasta Adı:</strong></td><td id="p_name"></td></tr>
+                    <tr><td>Tarih:</td><td id="p_date"></td></tr>
+                    <tr><td>Cinsiyet / Yaş Uygunluğu:</td><td id="p_demo"></td></tr>
+                    <tr><td>Boy / Kilo:</td><td id="p_body"></td></tr>
+                    <tr><td>Vücut Kitle İndeksi (VKİ):</td><td id="p_bmi" style="font-weight:bold;"></td></tr>
+                    <tr><td>Kronik Hastalıklar:</td><td id="p_disease"></td></tr>
+                    <tr><td>Diyet Geçmişi:</td><td id="p_effort"></td></tr>
+                    <tr><td>Psikiyatrik Durum:</td><td id="p_psych"></td></tr>
+                </table>
+
+                <form id="quizForm">
+                    <div class="section-header"><h3>1. Temel Bilgiler</h3></div>
+                    <div class="question-wrapper" id="q_gender">
+                        <span class="question-label">Cinsiyetiniz:</span>
+                        <div class="choice-group">
+                            <label class="choice-label"><input type="radio" name="gender" value="Kadın" checked onchange="checkGender()"><span class="checkmark"></span> Kadın</label>
+                            <label class="choice-label"><input type="radio" name="gender" value="Erkek" onchange="checkGender()"><span class="checkmark"></span> Erkek</label>
+                        </div>
+                    </div>
+                    <div class="question-wrapper" id="q_age">
+                        <span class="question-label">Yaşınız 18-65 aralığında mı?</span>
+                        <div class="choice-group">
+                            <label class="choice-label"><input type="radio" name="age" value="yes"><span class="checkmark"></span> Evet</label>
+                            <label class="choice-label"><input type="radio" name="age" value="no"><span class="checkmark"></span> Hayır</label>
+                        </div>
+                    </div>
+                    <div class="section-header"><h3>2. Vücut Ölçüleri</h3></div>
+                    <div class="range-wrapper">
+                        <div class="range-header"><label>Boy (cm)</label><span id="heightVal">165</span></div>
+                        <input type="range" id="heightRange" min="140" max="220" value="165" oninput="updateBMI()">
+                    </div>
+                    <div class="range-wrapper">
+                        <div class="range-header"><label>Kilo (kg)</label><span id="weightVal">85</span></div>
+                        <input type="range" id="weightRange" min="50" max="250" value="85" oninput="updateBMI()">
+                    </div>
+                    <div class="bmi-display">
+                        <div class="bmi-value" id="bmiResult">31.2</div>
+                        <div style="font-size:0.8rem; color:#666;">Vücut Kitle İndeksi (VKİ)</div>
+                    </div>
+                    <input type="hidden" id="calculatedBMI" value="31.2">
+                    <div class="section-header"><h3>3. Tıbbi Durum</h3></div>
+                    <div class="question-wrapper" id="q_disease">
+                        <span class="question-label">Eşlik eden metabolik hastalığınız var mı? (Diyabet, Tansiyon vb.)</span>
+                        <div class="choice-group">
+                            <label class="choice-label"><input type="radio" name="disease" value="yes"><span class="checkmark"></span> Evet</label>
+                            <label class="choice-label"><input type="radio" name="disease" value="no"><span class="checkmark"></span> Hayır</label>
+                        </div>
+                    </div>
+                    <div class="question-wrapper" id="q_effort">
+                        <span class="question-label">Daha önce en az 6 ay süren diyet denemeleriniz oldu mu?</span>
+                        <div class="choice-group">
+                            <label class="choice-label"><input type="radio" name="effort" value="yes"><span class="checkmark"></span> Evet</label>
+                            <label class="choice-label"><input type="radio" name="effort" value="no"><span class="checkmark"></span> Hayır</label>
+                        </div>
+                    </div>
+                    <div class="section-header"><h3>4. Özel Durumlar</h3></div>
+                    <div id="pregnancyContainer" class="question-wrapper">
+                        <span class="question-label">Şu an hamile misiniz veya emziriyor musunuz?</span>
+                        <div class="choice-group">
+                            <label class="choice-label"><input type="radio" name="pregnant" value="yes"><span class="checkmark"></span> Evet</label>
+                            <label class="choice-label"><input type="radio" name="pregnant" value="no" checked><span class="checkmark"></span> Hayır</label>
+                        </div>
+                    </div>
+                    <div class="question-wrapper" id="q_psych">
+                        <span class="question-label">Psikiyatrik durumunuz?</span>
+                        <div class="choice-group" style="grid-template-columns:1fr;">
+                            <label class="choice-label"><input type="radio" name="psych" value="no"><span class="checkmark"></span> Yok</label>
+                            <label class="choice-label"><input type="radio" name="psych" value="controlled"><span class="checkmark"></span> Var ama kontrol altında</label>
+                            <label class="choice-label"><input type="radio" name="psych" value="uncontrolled"><span class="checkmark"></span> Var, aktif/tedavi edilmiyor</label>
+                        </div>
+                    </div>
+                    <div class="question-wrapper" id="q_addiction">
+                        <span class="question-label">Aktif alkol veya madde bağımlılığı?</span>
+                        <div class="choice-group">
+                            <label class="choice-label"><input type="radio" name="addiction" value="yes"><span class="checkmark"></span> Evet</label>
+                            <label class="choice-label"><input type="radio" name="addiction" value="no"><span class="checkmark"></span> Hayır</label>
+                        </div>
+                    </div>
+                    <div class="section-header"><h3>5. Son Kontroller</h3></div>
+                    <div class="question-wrapper" id="q_serious_health">
+                        <span class="question-label">Ciddi kalp/akciğer hastalığı veya mide kanaması öyküsü?</span>
+                        <div class="choice-group">
+                            <label class="choice-label"><input type="radio" name="serious_health" value="yes"><span class="checkmark"></span> Evet</label>
+                            <label class="choice-label"><input type="radio" name="serious_health" value="no"><span class="checkmark"></span> Hayır</label>
+                        </div>
+                    </div>
+                    <div class="question-wrapper" id="q_ready">
+                        <span class="question-label">Ameliyat sonrası yaşam tarzı değişikliğine hazır mısınız?</span>
+                        <div class="choice-group">
+                            <label class="choice-label"><input type="radio" name="ready" value="yes"><span class="checkmark"></span> Evet</label>
+                            <label class="choice-label"><input type="radio" name="ready" value="no"><span class="checkmark"></span> Hayır</label>
+                        </div>
+                    </div>
+                </form>
+
+                <button type="button" id="submitBtn" class="sim-button" onclick="validateAndCalculate()">
+                    SONUCU ANALİZ ET
+                </button>
+
+                <div id="resultContainer">
+                    <div id="resultContent"></div>
+
+                    <div class="print-footer-container">
+                        <div class="footer-flex-row">
+                            <div class="footer-left">
+                                <div class="footer-title">AntepDiyaBezite</div>
+                                <div class="footer-text">Doç. Dr. Mehmet Kaplan liderliğinde, obezite ve Tip 2 Diyabet'le mücadele eden hastalarımıza bilimsel, etik ve kişiye özel çözümler sunuyoruz. Amacımız, sadece kilo verdirmek değil, kalıcı bir yaşam değişimi sağlamaktır.</div>
+                            </div>
+                            <div class="footer-right">
+                                <div class="footer-title">Bize Ulaşın</div>
+                                <div class="footer-text">1. Şube: Tıp Merkezi, Şehitkamil/Gaziantep</div>
+                                <div class="footer-text">Mobil: 0505 011 88 99 | Sabit: 0850 222 2224</div>
+                                <div class="footer-text">E-posta: antepdiyabezite@gmail.com</div>
+                            </div>
+                        </div>
+                        <div class="footer-legal">
+                            Referans: American Society for Metabolic and Bariatric Surgery (ASMBS) & IFSO 2022 Guidelines.<br>
+                            YASAL UYARI: Bu form tıbbi tavsiye yerine geçmez, sadece bilgilendirme amaçlıdır.<br>
+                            &copy; 2025 Doç. Dr. Mehmet Kaplan & AntepDiyaBezite. Tüm hakları saklıdır.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() { updateBMI(); });
+
+        function checkGender() {
+            var genderEl = document.querySelector('input[name="gender"]:checked');
+            if(!genderEl) return;
+            var gender = genderEl.value;
+            var div = document.getElementById('pregnancyContainer');
+            if (gender === 'Erkek') {
+                div.style.display = 'none';
+                document.querySelector('input[name="pregnant"][value="no"]').checked = true;
+            } else {
+                div.style.display = 'block';
+            }
+        }
+
+        function updateBMI() {
+            var h = document.getElementById('heightRange').value;
+            var w = document.getElementById('weightRange').value;
+            document.getElementById('heightVal').innerText = h;
+            document.getElementById('weightVal').innerText = w;
+            var bmi = (w / ((h/100) * (h/100))).toFixed(1);
+            document.getElementById('bmiResult').innerText = bmi;
+            document.getElementById('calculatedBMI').value = bmi;
+        }
+
+        function validateAndCalculate() {
+            document.querySelectorAll('.input-error').forEach(function(el) { el.classList.remove('input-error'); });
+            document.getElementById('errorToast').style.display = 'none';
+
+            var requiredFields = [
+                { id: 'q_age', name: 'age' },
+                { id: 'q_disease', name: 'disease' },
+                { id: 'q_effort', name: 'effort' },
+                { id: 'q_psych', name: 'psych' },
+                { id: 'q_addiction', name: 'addiction' },
+                { id: 'q_serious_health', name: 'serious_health' },
+                { id: 'q_ready', name: 'ready' }
+            ];
+
+            var hasError = false;
+            var firstErrorElement = null;
+
+            var gender = document.querySelector('input[name="gender"]:checked').value;
+            if (gender === 'Kadın') {
+                if (!document.querySelector('input[name="pregnant"]:checked')) {
+                    var el = document.getElementById('pregnancyContainer');
+                    el.classList.add('input-error');
+                    hasError = true;
+                    if(!firstErrorElement) firstErrorElement = el;
+                }
+            }
+
+            for (var i = 0; i < requiredFields.length; i++) {
+                var field = requiredFields[i];
+                if (!document.querySelector('input[name="' + field.name + '"]:checked')) {
+                    var el = document.getElementById(field.id);
+                    el.classList.add('input-error');
+                    hasError = true;
+                    if(!firstErrorElement) firstErrorElement = el;
+                }
+            }
+
+            if (hasError) {
+                var toast = document.getElementById('errorToast');
+                toast.style.display = 'block';
+                firstErrorElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(function() { toast.style.display = 'none'; }, 4000);
+                return;
+            }
+
+            calculateResult();
+        }
+
+        function calculateResult() {
+            var bmi = parseFloat(document.getElementById('calculatedBMI').value);
+            var h = document.getElementById('heightRange').value;
+            var w = document.getElementById('weightRange').value;
+            var disease = document.querySelector('input[name="disease"]:checked').value;
+            var pregnant = document.querySelector('input[name="pregnant"]:checked').value;
+            var psych = document.querySelector('input[name="psych"]:checked').value;
+            var addiction = document.querySelector('input[name="addiction"]:checked').value;
+            var ready = document.querySelector('input[name="ready"]:checked').value;
+            var age = document.querySelector('input[name="age"]:checked').value;
+            var gender = document.querySelector('input[name="gender"]:checked').value;
+            var effort = document.querySelector('input[name="effort"]:checked').value;
+
+            // Özet Tablo
+            document.getElementById('p_date').innerText = new Date().toLocaleDateString('tr-TR');
+            document.getElementById('p_demo').innerText = gender + " / " + (age === 'yes' ? "18-65 Yaş Aralığında" : "Yaş Sınırı Dışı");
+            document.getElementById('p_body').innerText = h + " cm / " + w + " kg";
+            document.getElementById('p_bmi').innerText = bmi;
+            document.getElementById('p_disease').innerText = disease === 'yes' ? "Var" : "Yok";
+            document.getElementById('p_effort').innerText = effort === 'yes' ? "Diyet Denendi" : "Yetersiz Deneme";
+            
+            var psychText = "Yok";
+            if(psych === 'controlled') psychText = "Kontrol Altında";
+            if(psych === 'uncontrolled') psychText = "Aktif Sorun";
+            document.getElementById('p_psych').innerText = psychText;
+
+            // --- DETAYLI ANALİZ MANTIĞI ---
+            var themeClass = ""; 
+            var iconClass = "";
+            var title = "";
+            var detailedInfo = "";
+            var actionPlan = "";
+
+            var isRed = false;
+            // Öncelikli Kırmızı Çizgiler (Kontrendikasyonlar)
+            if(pregnant === 'yes') { 
+                isRed = true; 
+                detailedInfo = "Hamilelik veya emzirme dönemlerinde obezite cerrahisi yapılması hem anne hem de bebek sağlığı açısından güvenli değildir. Bu dönemde vücut besin depolarına ihtiyaç duyar ve cerrahi travma önerilmez.";
+                actionPlan = "Gebelik ve emzirme süreciniz tamamlandıktan en az 6 ay sonra tekrar değerlendirme yapılmalıdır. Şu an için Kadın Doğum uzmanınızın önerdiği beslenme programını uygulayınız.";
+            }
+            else if(addiction === 'yes') { 
+                isRed = true; 
+                detailedInfo = "Aktif alkol veya madde kullanımı, cerrahi sonrası iyileşme sürecini bozar ve ciddi komplikasyon riskleri yaratır. Kılavuzlar cerrahi öncesi tam arınma şart koşar.";
+                actionPlan = "Lütfen önce bir AMATEM veya psikiyatri kliniği ile görüşerek bağımlılık tedavinizi tamamlayınız. En az 1 yıllık arınma sonrası cerrahi aday olabilirsiniz.";
+            }
+            else if(psych === 'uncontrolled') { 
+                isRed = true; 
+                detailedInfo = "Kontrol altında olmayan psikiyatrik durumlar, ameliyat sonrası zorlu adaptasyon sürecinde sorun yaşamanıza neden olabilir. Karar verme yetisi ve tedavi uyumu cerrahi başarısı için kritiktir.";
+                actionPlan = "Psikiyatri uzmanınızla görüşerek mevcut tedavinizin düzenlenmesini sağlayınız. 'Cerrahiye uygundur' onayı alındıktan sonra tekrar başvurunuz.";
+            }
+            else if(ready === 'no') { 
+                isRed = true; 
+                detailedInfo = "Obezite cerrahisi bir 'sihirli değnek' değildir. Ameliyat sonrası ömür boyu sürecek bir beslenme disiplini ve vitamin takviyesi gerektirir. Bu değişikliğe hazır hissetmemek başarısızlık riskini artırır.";
+                actionPlan = "Ameliyat kararını erteleyip, süreç hakkında daha fazla bilgi edinmenizi ve psikolojik olarak hazır olduğunuzda başvurmanızı öneririz.";
+            }
+
+            if (isRed) {
+                themeClass = "theme-danger";
+                iconClass = "fa-times-circle";
+                title = "Cerrahi İçin Şu An Uygun Değil";
+            } else {
+                // Kırmızı çizgi yoksa VKİ ve Hastalık Analizi
+                var isYellow = false;
+                
+                // Uyarılar (Sarı Alanlar)
+                var warnings = [];
+                if(age === 'no') warnings.push("Yaşınız standart cerrahi aralığı (18-65) dışındadır. Bu durumda işlem ancak özel konsey kararı ve detaylı kardiyolojik/anestezi onayı ile yapılabilir.");
+                if(effort === 'no') warnings.push("Uluslararası kılavuzlar, cerrahi öncesinde hastanın en az 6 ay boyunca diyet ve egzersiz gibi yöntemleri denemiş ancak başarısız olmuş olmasını şart koşar.");
+                if(psych === 'controlled') warnings.push("Mevcut psikiyatrik durumunuzun kontrol altında olması olumludur ancak cerrahi öncesi psikiyatri konsültasyonu zorunludur.");
+
+                if (bmi < 30) {
+                    themeClass = "theme-danger";
+                    iconClass = "fa-exclamation-circle";
+                    title = "VKİ Cerrahi Sınırının Altında";
+                    detailedInfo = "Vücut Kitle İndeksiniz (" + bmi + ") 30'un altındadır. Dünya genelindeki tıbbi otoriteler (ASMBS/IFSO), bu kilodaki bireyler için cerrahinin getireceği risklerin faydadan fazla olabileceğini belirtir. Cerrahi yöntemler şu an sizin için uygun değildir.";
+                    actionPlan = "Diyetisyen eşliğinde tıbbi beslenme tedavisi uygulayabilirsiniz. Eğer kilo vermekte zorlanıyorsanız, 'Mide Balonu' veya 'Mide Botoksu' gibi endoskopik (ameliyatsız) yöntemler için uygun olabilirsiniz.";
+                } 
+                else if (bmi >= 30 && bmi < 35) {
+                    if (disease === 'yes') {
+                        themeClass = "theme-success";
+                        iconClass = "fa-check-circle";
+                        title = "Metabolik Cerrahi Adayı";
+                        detailedInfo = "VKİ'niz 30-35 aralığında olmasına rağmen, eşlik eden metabolik hastalıklarınızın (Diyabet, Tansiyon vb.) varlığı sizi **ASMBS 2022 Kılavuzlarına göre** cerrahi adayı yapmaktadır. Bu grupta cerrahi, sadece kilo kaybı için değil, hastalıkların tedavisi (remisyon) için önerilir.";
+                        actionPlan = "Hastalıklarınızın (Tip 2 Diyabet vb.) cerrahi ile ne kadar düzelebileceğinin tespiti için detaylı kan tahlili ve metabolik değerlendirme randevusu alınız.";
+                    } else {
+                        themeClass = "theme-warning";
+                        iconClass = "fa-user-md";
+                        title = "Detaylı Değerlendirme Gerekli";
+                        detailedInfo = "VKİ'niz 30-35 aralığında ve beyanınıza göre ciddi bir ek hastalığınız yok. Güncel kılavuzlar bu aralıkta cerrahiyi 'düşünülebilir' bulsa da, öncelik genellikle ameliyatsız yöntemlerdedir. Ancak dirençli obezite durumunda cerrahi seçenekler konuşulabilir.";
+                        actionPlan = "Öncelikle 'Yutulabilir Mide Balonu' veya medikal tedavileri değerlendirmeniz önerilir. Dirençli kilonuz varsa hekim görüşü alınız.";
+                    }
+                }
+                else if (bmi >= 35) {
+                    themeClass = "theme-success";
+                    iconClass = "fa-check-circle";
+                    title = "Obezite Cerrahisi İçin Uygun Aday";
+                    if(disease === 'yes') {
+                        detailedInfo = "VKİ'niz 35'in üzerinde ve ek hastalıklarınız mevcut. Bu tablo, cerrahi müdahale için **kesin endikasyon** (gereklilik) oluşturmaktadır. Bilimsel veriler, bu seviyedeki obezite tedavisinde en kalıcı ve etkili yöntemin cerrahi olduğunu kanıtlamaktadır.";
+                    } else {
+                        detailedInfo = "VKİ'niz 35'in üzerindedir. Ek bir hastalığınız olmasa dahi, bu seviyedeki obezite gelecekte ciddi sağlık sorunlarına yol açma riski taşır. ASMBS ve IFSO kılavuzlarına göre cerrahi tedavi için uygun kriterleri karşılıyorsunuz.";
+                    }
+                    actionPlan = "Tüp Mide (Sleeve Gastrektomi) veya Gastrik Bypass ameliyatları için uygunsunuz. Süreç hakkında detaylı bilgi almak ve gerekli tetkikleri (Endoskopi, Kan Tahlili vb.) planlamak üzere randevu alınız.";
+                }
+
+                // Varsa uyarıları ekle
+                if(warnings.length > 0) {
+                    detailedInfo += "<br><br><strong>Dikkat Edilmesi Gerekenler:</strong> " + warnings.join(" ");
+                }
+            }
+
+            // PDF için input alanı
+            var pdfInputHTML = 
+                '<div id="pdf-input-area" style="background:#e6fffa; padding:15px; border-radius:8px; margin-top:15px; border:1px dashed #008060;">' +
+                    '<label style="display:block; margin-bottom:5px; font-weight:600; font-size:0.9rem;">Raporu Kişiselleştirin (PDF İçin İsim Zorunludur):</label>' +
+                    '<input type="text" id="pdfNameInput" placeholder="Adınız Soyadınız" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:5px;" oninput="this.style.borderColor=\'#ccc\'">' +
+                '</div>';
+
+            var resultHTML = 
+                '<div class="' + themeClass + '">' +
+                    '<div class="result-box">' +
+                        '<div style="text-align:center; margin-bottom:20px;">' +
+                            '<i class="fas ' + iconClass + '" style="font-size:3.5rem;"></i>' +
+                            '<h3 style="font-size:1.5rem; margin-top:10px;">' + title + '</h3>' +
+                        '</div>' +
+                        
+                        '<div class="scientific-info">' +
+                            '<strong><i class="fas fa-microscope"></i> Bilimsel Değerlendirme:</strong><br>' + detailedInfo +
+                        '</div>' +
+
+                        (actionPlan ? 
+                        '<div class="action-plan">' +
+                            '<strong><i class="fas fa-clipboard-check"></i> Ne Yapmalısınız?</strong><br>' + actionPlan +
+                        '</div>' : '') +
+
+                        '<div class="doctor-referral">' +
+                            '<strong><i class="fas fa-user-md"></i> Doç. Dr. Mehmet Kaplan Görüşü</strong>' +
+                            '<p>Bu simülasyon sonucu, verdiğiniz yanıtlara dayanarak oluşturulmuş bir ön değerlendirmedir. Kesin ameliyat kararı; fiziksel muayene, endoskopi ve kan tahlilleri sonucunda verilir.</p>' +
+                        '</div>' +
+                        
+                        // İsim giriş alanını buraya ekliyoruz
+                        pdfInputHTML +
+
+                        '<div style="display:flex; gap:10px; margin-top:20px;">' +
+                            '<button type="button" class="sim-button print-btn" onclick="prepareAndPrint()" style="background:#2d3748;">' +
+                                '<i class="fas fa-print"></i> PDF İndir / Yazdır' +
+                            '</button>' +
+                            '<button type="button" class="sim-button" onclick="window.open(\'https://wa.me/905050118899\', \'_blank\')" style="background:#25D366;">' +
+                                '<i class="fab fa-whatsapp"></i> Whatsapp' +
+                            '</button>' +
+                        '</div>' +
+                        
+                        '<button type="button" class="restart-button" onclick="resetSimulation()">' +
+                            'Testi Yeniden Başlat' +
+                        '</button>' +
+                    '</div>' +
+                '</div>';
+
+            document.getElementById('submitBtn').style.display = 'none';
+            var resultContainer = document.getElementById('resultContainer');
+            document.getElementById('resultContent').innerHTML = resultHTML;
+            resultContainer.style.display = 'block';
+            resultContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function prepareAndPrint() {
+            var nameInput = document.getElementById('pdfNameInput');
+            var nameRow = document.getElementById('row_name');
+            var nameCell = document.getElementById('p_name');
+            
+            if (!nameInput.value || nameInput.value.trim() === "") {
+                alert("Lütfen PDF raporu oluşturmak için isminizi giriniz.");
+                nameInput.style.borderColor = "red";
+                nameInput.focus();
+                return;
+            }
+
+            nameCell.innerText = nameInput.value;
+            nameRow.style.display = 'table-row';
+            window.print();
+        }
+
+        function resetSimulation() {
+            document.getElementById("quizForm").reset();
+            document.getElementById("heightRange").value = 165;
+            document.getElementById("weightRange").value = 85;
+            updateBMI();
+            document.getElementById("pregnancyContainer").style.display = "block";
+            document.getElementById("resultContainer").style.display = "none";
+            document.getElementById("submitBtn").style.display = "block";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+    </script>
+</body>
+</html>
