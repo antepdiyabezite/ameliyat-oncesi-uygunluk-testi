@@ -51,7 +51,6 @@
             display: flex;
             flex-direction: column;
             margin: 40px 20px;
-            /* Footer'ın aşağı itilmesi için */
             flex-grow: 1; 
         }
 
@@ -173,8 +172,6 @@
         }
         
         .doctor-referral { margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 8px; font-size: 0.9rem; border-left: 4px solid var(--ana-yesil); }
-
-        /* Eski referans text stillerini kaldırıyoruz, JS içinde yenisini tanımlayacağız */
         
         #errorToast {
             display: none; position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
@@ -185,12 +182,12 @@
 
         /* --- PRINT (YAZDIRMA) FOOTER --- */
         .print-footer-container {
-            display: none; /* Ekranda gizli */
+            display: none; 
             width: 100%;
             border-top: 2px solid var(--ana-yesil);
             padding-top: 10px;
             margin-top: 10px;
-            font-size: 9px; /* Çok küçük font */
+            font-size: 9px;
             color: #333;
         }
         
@@ -217,19 +214,22 @@
         .footer-text { line-height: 1.3; margin-bottom: 2px; }
 
         /* --- YAZDIRMA (PRINT) MODU --- */
-        #printSummaryTable { display: none; width: 100%; border-collapse: collapse; margin-bottom: 10px; }
-        #printSummaryTable th, #printSummaryTable td { border: 1px solid #ddd; padding: 4px; text-align: left; font-size: 10px; }
+        #printSummaryTable { display: none; width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        #printSummaryTable th, #printSummaryTable td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 11px; } /* Hücre dolgusu artırıldı */
         #printSummaryTable th { background-color: #f2f2f2; width: 35%; }
 
         @media print {
-            /* Sayfa kenar boşluklarını sıfıra yakın tutuyoruz ki sığsın */
             @page { margin: 10mm; size: A4; }
             
+            /* İYİLEŞTİRME 1: Boş sayfa önleme */
+            html, body { height: auto !important; min-height: 0 !important; }
+
+            /* İYİLEŞTİRME 2: Sayfa doluluğu için font büyütme */
             body { 
                 background: white; 
                 -webkit-print-color-adjust: exact; 
                 padding: 0; 
-                font-size: 11px; /* Genel fontu küçült */
+                font-size: 11pt; /* 11px'den 12pt'ye çıkarıldı */
             }
             
             .simulator-container { 
@@ -244,47 +244,58 @@
             /* Gizlenecekler */
             .visual-panel, .sim-button, .restart-button, .section-header, 
             .question-wrapper, .range-wrapper, .bmi-display, #submitBtn,
-            #pdf-input-area, .main-footer /* Eski footerı gizle */
+            #pdf-input-area, .main-footer
             { display: none !important; }
             
             .content-wrapper { display: block; }
             .form-panel { width: 100%; padding: 0; }
             #resultContainer { display: block !important; margin-top: 0; }
             
-            /* Result Box Sadeleştirme */
+            /* Result Box Doldurma Ayarları */
             .result-box { 
                 border: none; 
                 padding: 0; 
-                margin-bottom: 5px; 
-                border-top: none; /* Üst çizgiyi kaldır, header zaten var */
+                margin-bottom: 20px; /* Alttan boşluk artırıldı */
+                border-top: none; 
             }
             
-            /* İkonları biraz küçült */
-            .result-box i { font-size: 2rem !important; }
-            .result-box h3 { font-size: 1.2rem !important; margin-top: 5px !important; }
+            .result-box i { font-size: 2.5rem !important; }
+            .result-box h3 { font-size: 1.4rem !important; margin-top: 10px !important; margin-bottom: 10px; }
 
+            /* İçeriklerin arasını açarak sayfayı doldurma */
             .scientific-info, .action-plan, .doctor-referral {
-                padding: 8px; margin: 8px 0; font-size: 10px;
+                padding: 12px; /* Dolgu artırıldı */
+                margin: 15px 0; /* Aralık artırıldı */
+                font-size: 11pt; /* Okunabilirlik artırıldı */
             }
 
-            /* Header Ayarı */
             .brand-header { 
                 border-bottom: 2px solid var(--ana-yesil); 
-                padding: 5px 0; 
-                margin-bottom: 10px; 
+                padding: 10px 0; 
+                margin-bottom: 20px; 
             }
-            .brand-logo { height: 35px; } /* Logo küçült */
+            .brand-logo { height: 45px; } 
             
-            /* Tablo */
-            #printSummaryTable { display: table !important; }
+            #printSummaryTable { display: table !important; width: 100%; }
             
-            /* Yeni Footer Görünür */
             .print-footer-container { display: block !important; }
         }
 
+        /* --- MOBİL İYİLEŞTİRME --- */
         @media (max-width: 768px) {
             .content-wrapper { flex-direction: column; }
             .visual-panel, .form-panel { width: 100%; }
+            
+            /* İYİLEŞTİRME 3: Mobil kenar boşlukları azaltıldı */
+            .simulator-container { 
+                margin: 20px 5px; /* Dış boşluk 40/20'den 20/10'a düşürüldü */
+            }
+            .form-panel { 
+                padding: 15px; /* İç dolgu 40px'ten 20px'e düşürüldü */
+            }
+            .result-box {
+                padding: 10px; /* Sonuç kutusu içi rahatlatıldı */
+            }
         }
     </style>
 </head>
